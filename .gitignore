@@ -1,0 +1,14 @@
+# Ignore everything by default...
+*
+
+# ...but keep folders, so git can look inside them
+!*/
+
+# ...and only allow these file types:
+!*.c
+!*.h
+!*.md
+!*.S
+!*.s
+!Makefile
+!.gitignore

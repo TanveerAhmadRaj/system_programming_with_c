@@ -15,3 +15,13 @@ the same everywhere except the stack.
 - **Fixed distances:** The whole program is loaded as one block. The layout inside
   it is set by the compiler and linker, so the distance between `func` and
   `global_init` (0x2e67) is always the same.
+
+
+  ## Exercise 2: .bss vs .data
+
+- `int big_array[1000000];` → goes to .bss → file size ~18 KB.
+  .bss is zero-filled, so the file only records its size; the OS creates
+  the zeroed memory when the program starts.
+- `int big_array[1000000] = {1};` → goes to .data → file size ~4 MB.
+  .data values must be stored in the file, even the zeros.
+- Lesson: big empty buffers should stay uninitialized to keep the binary small.

@@ -25,3 +25,10 @@ the same everywhere except the stack.
 - `int big_array[1000000] = {1};` → goes to .data → file size ~4 MB.
   .data values must be stored in the file, even the zeros.
 - Lesson: big empty buffers should stay uninitialized to keep the binary small.
+
+## Exercise 3: Stack growth
+
+- Each recursive call printed a lower address → the stack grows DOWN on x86-64.
+- Each call used 48 bytes (0x30): return address (8) + saved rbp (8)
+  + locals/alignment (32). The stack is kept 16-byte aligned.
+- Infinite recursion → stack overflow → segmentation fault (default stack ~8 MB).

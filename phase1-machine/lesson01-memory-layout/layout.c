@@ -1,9 +1,10 @@
 #include <stdio.h>
 #include <stdlib.h>
 
-int global_init = 42;      // .data
-int global_uninit;         // .bss
-const char *msg = "hello"; // pointer in .data, "hello" in .rodata
+int global_init = 42;        // .data
+int bg_array[1000000] = {1}; //.bss
+int global_uninit;           // .bss
+const char *msg = "hello";   // pointer in .data, "hello" in .rodata
 
 void func(void) {} // .text
 

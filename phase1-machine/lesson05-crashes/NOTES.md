@@ -84,3 +84,54 @@ if (add_milk(empty_cup) != 0) {
 
 ## My summary (in my own words)
 - 
+
+---
+
+## Stack overflow 💥
+Every function call adds a frame to the stack. The stack is limited (`ulimit -s` → 8192 KB = 8 MB).
+A function that calls itself forever fills the stack → segfault. This is a **stack overflow**.
+
+```c
+void pour(int cup) {
+    if (cup % 10000 == 0)
+        printf("Pouring cup: %d\n", cup);
+    pour(cup + 1);        // no base case → never stops
+}
+```
+It crashed after **261,970** calls.
+
+### Reading it in gdb
+Don't use plain `backtrace` (it would print 260,000+ frames!):
+- `backtrace 3` → 3 newest frames (top of the pile)
+- `backtrace -3` → 3 oldest frames (bottom of the pile)
+```
+#0       pour (cup=261970)   ← crashed: no room for one more frame
+#1       pour (cup=261969)
+...
+#261969  pour (cup=1)
+#261970  main ()             ← the bottom of the pile
+```
+**Clue:** the same function repeated thousands of times = recursion that never stops.
+**Fix:** add a base case:
+```c
+if (cup > 5)
+    return;
+```
+
+### Frame sizes are different for each function
+- 8,388,608 bytes ÷ 261,970 frames ≈ **32 bytes per frame** for `pour`
+- `recurse()` in Lesson 1 used **48 bytes**, because it had an extra local variable
+- More local variables = bigger frames = fewer calls fit
+- A huge local array (`int big[3000000];` = 12 MB) overflows the stack immediately → big data goes on the heap (`malloc`)
+
+### Two crashes I can diagnose now
+| | NULL pointer | Stack overflow |
+|---|---|---|
+| Clue in gdb | bad value: `cup=0x0` | same function repeated 200,000+ times |
+| Real bug | caller passed NULL | recursion never stops |
+| Fix | check for NULL | add a base case |
+
+### Small C mistakes I made along the way
+- `if (cup % 10000)` without `== 0` → in C, any non-zero number is "true", so it printed almost every cup
+- I put `pour(cup + 1);` inside the `if { }`, so the recursion never started.
+  Braces decide exactly which lines belong to the `if`.

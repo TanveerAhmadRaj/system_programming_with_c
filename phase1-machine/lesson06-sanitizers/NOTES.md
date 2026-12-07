@@ -92,4 +92,76 @@ free(cups);                            // check out
 ASan catches all three.
 
 ## My summary (in my own words)
+
+cd ~/personal/system_programming_with_c/phase1-machine/lesson06-sanitizers
+
+cat >> NOTES.md << 'EOF'
+
+---
+
+## Memory leak 💧
+**Leak** = `malloc` without `free`. The memory stays taken, but nobody can use it.
+🏨 Like booking hotel rooms and never checking out, until the hotel is full.
+
+- Short programs: the OS takes all memory back at exit, so the damage is small
+- Long-running programs (servers, browsers, games): leaks keep growing → slow → crash
+
+### My leak
+```c
+for (int order = 1; order <= 3; order++) {
+    int *cups = make_cups(5);      // malloc 5 ints = 20 bytes
+    printf(...);
+    // ❌ forgot free(cups);
+}                                   // cups (the key 🔑) dies here, room still booked
+```
+ASan (its **LeakSanitizer** part) reports at program exit:
+```
+ERROR: LeakSanitizer: detected memory leaks
+Direct leak of 60 byte(s) in 3 object(s) allocated from:
+    #1 in make_cups leak.c:6        ← where the room was BOOKED (malloc)
+    #2 in main      leak.c:20       ← who asked for it
+```
+- 60 bytes = 3 orders × 5 ints × 4 bytes ✅
+- A leak report shows where the memory was **allocated**, not where `free` is missing
+  (the missing line doesn't exist, so ASan can't point at it). I decide where `free` goes.
+- **Direct leak** = no pointer to that memory is left anywhere (the key is lost)
+
+Fix: `free(cups);` inside the loop, after `printf`, before the key is lost.
+
+### Scope
+`free(cups);` after the loop → compiler error `'cups' undeclared`.
+A variable only lives inside the `{ }` where it was created.
+
+### Pointer overwrite (the "clever" version)
+```c
+int *cups;                          // one pocket for keys 👖
+for (...) {
+    cups = make_cups(5);            // new key replaces the old one → old key is LOST
+}
+free(cups);                         // frees only the LAST room
+```
+Round 1: key A. Round 2: key B replaces A (room A leaked). Round 3: key C replaces B (room B leaked).
+ASan: `40 byte(s) in 2 object(s)` — exactly what I calculated before running. 🧮
+
+**Rule:** every `malloc` needs one `free`, before the pointer (key) is lost or overwritten.
+Pattern: **book → use → check out**.
+
+---
+
+## Use after free 😱
+Using memory **after** `free`. The pointer still holds the old address (I kept the key after checkout).
+🏨 Going back into a room after checking out: it may be empty... or someone else's.
+
+| Bug | Hotel |
+|---|---|
+| Memory leak | forgot to check out → room wasted |
+| Use after free | checked out, but went back in → someone else's room! |
+
+The most dangerous of these bugs: it can corrupt other data, and attackers use it to take over programs. 💀
+
+### My program
+```c
+cups[0] = 10;
+free(cups);
+printf("After free:
 - 

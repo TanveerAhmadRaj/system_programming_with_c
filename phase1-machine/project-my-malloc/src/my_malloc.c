@@ -63,6 +63,27 @@ size_t my_malloc_size(void *ptr)
     header_t *h = (header_t *)ptr - 1;
     return h->size;
 }
+static void merge_free_rooms(void)
+{
+    size_t offset = 0;
+    while (offset < used)
+    {
+        header_t *h = (header_t *)&heap[offset];
+        size_t next_offset = offset + sizeof(header_t) + h->size;
+        if (next_offset >= used)
+            break;
+        header_t *next = (header_t *)&heap[next_offset];
+
+        if (h->is_free && next->is_free)
+        {
+            h->size = h->size + sizeof(header_t) + next->size;
+        }
+        else
+        {
+            offset = next_offset;
+        }
+    }
+}
 void my_free(void *ptr)
 {
     if (ptr == NULL)
@@ -70,4 +91,6 @@ void my_free(void *ptr)
 
     header_t *h = (header_t *)ptr - 1; /* ek note peeche */
     h->is_free = 1;                    /* room khaali */
+
+    merge_free_rooms();
 }

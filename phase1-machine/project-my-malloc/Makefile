@@ -2,7 +2,7 @@ CC      = gcc
 CFLAGS  = -Wall -Wextra -Werror -g -O0 -Iinclude
 SRC     = src/my_malloc.c
 HDR     = include/my_malloc.h
-TESTS   = test_basic test_free test_split
+TESTS   = test_basic test_free test_merge test_split
 
 all: $(TESTS)
 

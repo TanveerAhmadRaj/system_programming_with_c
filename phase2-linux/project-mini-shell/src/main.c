@@ -26,7 +26,9 @@ int main(void)
         if (run_builtin(args))
             continue;
 
-        run_command(args);
+        int code = run_command(args);
+        if (code != 0)
+            printf("[exit code: %d]\n", code);
     }
 
     printf("Good bye!\n");

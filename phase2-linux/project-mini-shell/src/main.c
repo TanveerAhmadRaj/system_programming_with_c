@@ -5,7 +5,7 @@
 int main(void)
 {
     char line[256];
-
+    char *args[MAX_ARGS];
     while (1)
     {
         if (!read_line(line, sizeof(line)))
@@ -14,13 +14,17 @@ int main(void)
             break;
         }
 
+        int count = parse_line(line, args, MAX_ARGS);
+        if (count == 0)
+            continue;
+
         if (strcmp(line, "exit") == 0)
             break;
 
         if (line[0] == '\0') /* khaali line */
             continue;
 
-        run_command(line);
+        run_command(args);
     }
 
     printf("Good bye!\n");

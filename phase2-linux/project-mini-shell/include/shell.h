@@ -3,8 +3,11 @@
 
 #include <stddef.h>
 
+#define MAX_ARGS 64
 int read_line(char *buf, size_t size);
 
-void run_command(char *line);
+int parse_line(char *line, char **args, int max_args);
+
+void run_command(char **args);
 
 #endif

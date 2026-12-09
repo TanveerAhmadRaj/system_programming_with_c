@@ -23,6 +23,8 @@ int main(void)
 
         if (line[0] == '\0') /* khaali line */
             continue;
+        if (run_builtin(args))
+            continue;
 
         run_command(args);
     }

@@ -10,4 +10,6 @@ int parse_line(char *line, char **args, int max_args);
 
 void run_command(char **args);
 
+int run_builtin(char **args);
+
 #endif
